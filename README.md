@@ -195,7 +195,11 @@ You can implement your own storage (e.g. SQL) by implementing this interface.
 
 *final class* — `rafalmasiarek\KV` · [source](https://github.com/rafalmasiarek/php-kv/blob/main/src/KV.php#L22)
 
-KV Versioned key-value manager. Responsibilities: - Load/save documents via StorageInterface. - Maintain per-key version history using SchemaRegistry. - Provide simple API: set/get/all/info/history/delete/deleteDocument.
+KV
+
+Versioned key-value manager.
+
+Responsibilities: - Load/save documents via StorageInterface. - Maintain per-key version history using SchemaRegistry. - Provide simple API: set/get/all/info/history/delete/deleteDocument.
 
 **Depends on:** [`StorageInterface`](#storageinterface)
 
@@ -239,7 +243,9 @@ public function __construct(StorageInterface $storage)
 public function set(string $scope, string $id, string $key, mixed $value): void
 ```
 
-Store a new value for (scope, id, key). Creates document if missing. Appends a new version when value changes.
+Store a new value for (scope, id, key).
+
+Creates document if missing. Appends a new version when value changes.
 
 | Param | Type | Description |
 |---|---|---|
@@ -404,7 +410,13 @@ Current RFC3339 timestamp in UTC.
 
 *final class* — `rafalmasiarek\Schema\SchemaRegistry` · [source](https://github.com/rafalmasiarek/php-kv/blob/main/src/Schema/SchemaRegistry.php#L21)
 
-SchemaRegistry Central definition of document/key schemas for KV. All schema-specific decisions go through this class. Versioning rules: - Each stored document has top-level "schema". - Each key entry has its own "schema" so keys can migrate independently. - CURRENT defines which schema is used when creating new documents/keys. - When reading, unknown/missing schema falls back to CURRENT. This file is the only place you change when introducing e.g. v2.
+SchemaRegistry
+
+Central definition of document/key schemas for KV. All schema-specific decisions go through this class.
+
+Versioning rules: - Each stored document has top-level "schema". - Each key entry has its own "schema" so keys can migrate independently. - CURRENT defines which schema is used when creating new documents/keys. - When reading, unknown/missing schema falls back to CURRENT.
+
+This file is the only place you change when introducing e.g. v2.
 
 | Method | Visibility | Returns | Summary |
 |---|---|---|---|
@@ -422,7 +434,9 @@ SchemaRegistry Central definition of document/key schemas for KV. All schema-spe
 public static function normalizeDocument(?array $doc): array
 ```
 
-Normalize document to a known schema. - Ensures "schema" is set. - Ensures "keys" container exists. - Does NOT touch individual key payloads (handled lazily).
+Normalize document to a known schema.
+
+- Ensures "schema" is set. - Ensures "keys" container exists. - Does NOT touch individual key payloads (handled lazily).
 
 | Param | Type | Description |
 |---|---|---|
@@ -443,7 +457,9 @@ Normalize document to a known schema. - Ensures "schema" is set. - Ensures "keys
 public static function normalizeKey(?array $keyData, ?string $schemaId): array
 ```
 
-Normalize a single key structure inside a document. - Ensures required fields exist. - Keeps history as-is if present.
+Normalize a single key structure inside a document.
+
+- Ensures required fields exist. - Keeps history as-is if present.
 
 | Param | Type | Description |
 |---|---|---|
@@ -458,7 +474,9 @@ Normalize a single key structure inside a document. - Ensures required fields ex
 
 *final class* — `rafalmasiarek\Storage\FileStorage` · [source](https://github.com/rafalmasiarek/php-kv/blob/main/src/Storage/FileStorage.php#L16)
 
-FileStorage Simple JSON-file based storage: - One file per (scope, id). - File name: {scope}__{id}.json (both urlencoded for safety).
+FileStorage
+
+Simple JSON-file based storage: - One file per (scope, id). - File name: {scope}__{id}.json (both urlencoded for safety).
 
 implements [`StorageInterface`](#storageinterface)
 
@@ -568,7 +586,9 @@ private function path(string $scope, string $id): string
 
 *final class* — `rafalmasiarek\Storage\MongoStorage` · [source](https://github.com/rafalmasiarek/php-kv/blob/main/src/Storage/MongoStorage.php#L15)
 
-MongoStorage Stores each (scope,id) as a single document: { _id: {scope}:{id}, scope, id, data: {...schema-managed...} }
+MongoStorage
+
+Stores each (scope,id) as a single document: { _id: {scope}:{id}, scope, id, data: {...schema-managed...} }
 
 implements [`StorageInterface`](#storageinterface)
 
@@ -680,7 +700,9 @@ private function id(string $scope, string $id): string
 
 *final class* — `rafalmasiarek\Storage\RedisStorage` · [source](https://github.com/rafalmasiarek/php-kv/blob/main/src/Storage/RedisStorage.php#L16)
 
-RedisStorage Stores each KV document as a single JSON string in Redis: key = prefix + scope + ':' + id
+RedisStorage
+
+Stores each KV document as a single JSON string in Redis: key = prefix + scope + ':' + id
 
 implements [`StorageInterface`](#storageinterface)
 
@@ -793,7 +815,11 @@ private function key(string $scope, string $id): string
 
 *interface* — `rafalmasiarek\Storage\StorageInterface` · [source](https://github.com/rafalmasiarek/php-kv/blob/main/src/Storage/StorageInterface.php#L15)
 
-StorageInterface Minimal abstraction over a document store used by KV. Implementations are responsible for persistence only. Document shape is managed by SchemaRegistry and KV, not by storage.
+StorageInterface
+
+Minimal abstraction over a document store used by KV. Implementations are responsible for persistence only.
+
+Document shape is managed by SchemaRegistry and KV, not by storage.
 
 | Method | Visibility | Returns | Summary |
 |---|---|---|---|
@@ -812,7 +838,9 @@ StorageInterface Minimal abstraction over a document store used by KV. Implement
 public function load(string $scope, string $id): ?array
 ```
 
-Load document for given (scope, id). When no document exists, MUST return null.
+Load document for given (scope, id).
+
+When no document exists, MUST return null.
 
 | Param | Type | Description |
 |---|---|---|
@@ -834,7 +862,9 @@ Load document for given (scope, id). When no document exists, MUST return null.
 public function save(string $scope, string $id, array $document): void
 ```
 
-Persist document for given (scope, id). Implementations MUST fully replace previous content.
+Persist document for given (scope, id).
+
+Implementations MUST fully replace previous content.
 
 | Param | Type | Description |
 |---|---|---|
@@ -855,7 +885,9 @@ Persist document for given (scope, id). Implementations MUST fully replace previ
 public function delete(string $scope, string $id): void
 ```
 
-Delete document for given (scope, id). MUST NOT throw when document does not exist.
+Delete document for given (scope, id).
+
+MUST NOT throw when document does not exist.
 
 | Param | Type | Description |
 |---|---|---|
